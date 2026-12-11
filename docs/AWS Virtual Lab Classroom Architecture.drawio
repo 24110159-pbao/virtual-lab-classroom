@@ -1,0 +1,203 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="vlab" name="Virtual Lab Architecture">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="A Virtual Lab Classroom for a Course – Mass Provisioning with AWS CloudFormation" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=21;fontStyle=1;align=center;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="0" y="6" width="1600" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="caption" value="Figure 1. Proposed AWS Virtual Lab Classroom Architecture." style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=15;fontStyle=2;align=center;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="0" y="852" width="1600" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Admin Layer" style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;strokeColor=#232F3E;fillColor=#F7F9FA;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;fontSize=13;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="380" y="48" width="840" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="cloud" value="AWS Cloud" style="fontFamily=Helvetica;points=[];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="188" width="1540" height="652" as="geometry" />
+        </mxCell>
+        <mxCell id="vlstack" value="&lt;b&gt;VirtualLabStack&lt;/b&gt; &lt;span style=&quot;font-weight:normal&quot;&gt;(temporary · one per lab, deleted on expiry)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#545B64&quot;&gt;Provisioning &amp;amp; Credential Management Layers&lt;/span&gt;" style="fontFamily=Helvetica;rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;strokeWidth=2;strokeColor=#FF9900;fillColor=#FFF8EE;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="60" y="330" width="1000" height="495" as="geometry" />
+        </mxCell>
+        <mxCell id="lmstack" value="&lt;b&gt;LabManagementStack&lt;/b&gt; &lt;span style=&quot;font-weight:normal&quot;&gt;(persistent)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#545B64&quot;&gt;Automatic Cleanup &amp;amp; Monitoring Layers&lt;/span&gt;" style="fontFamily=Helvetica;rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;strokeWidth=2;strokeColor=#147EBA;fillColor=#EEF6FC;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="205" width="455" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc" value="VPC" style="fontFamily=Helvetica;points=[];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="85" y="380" width="640" height="425" as="geometry" />
+        </mxCell>
+        <mxCell id="subnet" value="Public Subnet" style="fontFamily=Helvetica;points=[];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="105" y="418" width="600" height="367" as="geometry" />
+        </mxCell>
+        <mxCell id="sg" value="Security Group (Lab SG)" style="fontFamily=Helvetica;fillColor=#FFFFFF;strokeColor=#DD3522;dashed=0;verticalAlign=top;fontStyle=0;fontColor=#DD3522;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="125" y="455" width="560" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Legend" style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;strokeColor=#AAB7B8;fillColor=#FFFFFF;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="48" width="330" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="leg0" value="" style="html=1;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="80" as="sourcePoint" />
+            <mxPoint x="115" y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legt0" value="Provisioning flow" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=12;align=left;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="125" y="70" width="225" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" value="" style="html=1;strokeColor=#EC7211;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="102" as="sourcePoint" />
+            <mxPoint x="115" y="102" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legt1" value="Automatic cleanup flow" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=12;align=left;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="125" y="92" width="225" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" value="" style="html=1;strokeColor=#545B64;strokeWidth=2;dashed=1;dashPattern=1 3;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="124" as="sourcePoint" />
+            <mxPoint x="115" y="124" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legt2" value="Logging / monitoring" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=12;align=left;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="125" y="114" width="225" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3" value="" style="html=1;strokeColor=#232F3E;strokeWidth=1.5;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="146" as="sourcePoint" />
+            <mxPoint x="115" y="146" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legt3" value="Configuration input" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=12;align=left;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="125" y="136" width="225" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="stkkey" value="CloudFormation Stacks" style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;strokeColor=#AAB7B8;fillColor=#FFFFFF;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="48" width="330" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="k1" value="" style="fontFamily=Helvetica;rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;strokeWidth=2;strokeColor=#147EBA;fillColor=#EEF6FC;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1255" y="82" width="40" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="k1t" value="&lt;b&gt;LabManagementStack&lt;/b&gt; – persistent;&lt;br&gt;deployed once per course" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=11;align=left;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="76" width="260" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="k2" value="" style="fontFamily=Helvetica;rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;strokeWidth=2;strokeColor=#FF9900;fillColor=#FFF8EE;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1255" y="128" width="40" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="k2t" value="&lt;b&gt;VirtualLabStack&lt;/b&gt; – temporary;&lt;br&gt;created per lab, removed on expiry" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=11;align=left;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="122" width="260" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="instr" value="Instructor / Admin" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#232F3E;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;verticalLabelPosition=bottom;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="440" y="76" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="students" value="Student List" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#232F3E;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.document;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="642" y="80" width="40" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="config" value="&lt;b&gt;Lab Configuration&lt;/b&gt;&lt;br&gt;• Number of Students (1–5)&lt;br&gt;• Instance Type: t3.micro&lt;br&gt;• Expiration Time" style="fontFamily=Helvetica;rounded=1;arcSize=8;whiteSpace=wrap;html=1;strokeColor=#FF9900;strokeWidth=2;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="850" y="66" width="330" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="cfn" value="&lt;b&gt;AWS CloudFormation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;CreateStack / DeleteStack&lt;/span&gt;" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#E7157B;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudformation;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="630" y="215" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_1" value="Student 1" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.instance2;verticalLabelPosition=bottom;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="161" y="488" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_2" value="Student 2" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.instance2;verticalLabelPosition=bottom;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="271" y="488" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_3" value="Student 3" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.instance2;verticalLabelPosition=bottom;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="381" y="488" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_4" value="Student 4" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.instance2;verticalLabelPosition=bottom;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="491" y="488" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2_5" value="Student 5" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.instance2;verticalLabelPosition=bottom;verticalAlign=top;align=center;" vertex="1" parent="1">
+          <mxGeometry x="601" y="488" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2txt" value="&lt;b&gt;Amazon EC2&lt;/b&gt; × 1–5 (one per student) · t3.micro" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=12;align=center;verticalAlign=middle;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="125" y="595" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="userdata" value="&lt;b&gt;EC2 User Data&lt;/b&gt; (bootstrap script)&lt;br&gt;Automatically installs learning tools on first boot" style="fontFamily=Helvetica;rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeColor=#FF9900;strokeWidth=1.5;fillColor=#FFF1DC;align=center;verticalAlign=middle;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="125" y="695" width="560" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets" value="&lt;b&gt;AWS Secrets Manager&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;Stores student access&lt;br&gt;credentials securely&lt;/span&gt;" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#DD344C;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="790" y="420" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" value="&lt;b&gt;IAM LabRole /&lt;/b&gt;&lt;br&gt;&lt;b&gt;LabInstanceProfile&lt;/b&gt;" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#DD344C;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.role;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="772" y="560" width="78" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="eb" value="&lt;b&gt;Amazon EventBridge&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;Scheduled rule&lt;/span&gt;" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#E7157B;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="268" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;Lab cleanup function&lt;/span&gt;" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#ED7100;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="420" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="check" value="Lab expired?&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;(now ≥ Expiration Time)&lt;/span&gt;" style="fontFamily=Helvetica;rhombus;whiteSpace=wrap;html=1;strokeColor=#EC7211;strokeWidth=1.5;fillColor=#FFFFFF;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1113" y="536" width="130" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="no" value="No → lab keeps running" style="fontFamily=Helvetica;text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontSize=10;fontStyle=2;align=left;fontColor=#545B64;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="588" width="160" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="cw" value="&lt;b&gt;Amazon CloudWatch Logs&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;Lambda execution &amp;amp;&lt;br&gt;cleanup status&lt;/span&gt;" style="fontFamily=Helvetica;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#E7157B;dashed=0;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="700" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" value="Prepares" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="instr" target="students">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="100" />
+              <mxPoint x="560" y="106" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f1" value="&lt;b&gt;1.&lt;/b&gt; Launch lab" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="students" target="cfn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fc" value="Stack parameters" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1.5;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="config" target="cfn">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1015" y="198" />
+              <mxPoint x="678" y="198" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f2" value="&lt;b&gt;2.&lt;/b&gt; CreateStack" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.602;entryY=0;" edge="1" parent="1" source="cfn" target="vlstack">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="&lt;b&gt;3.&lt;/b&gt; Store credentials" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.75;entryX=0.5;entryY=0;" edge="1" parent="1" source="cfn" target="secrets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="818" y="263" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f4" value="&lt;b&gt;4.&lt;/b&gt; User Data" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sg" target="userdata">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fi" value="Instance profile" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2;endArrow=block;endFill=1;strokeWidth=1.5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="iam" target="sg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;5.&lt;/b&gt; Scheduled trigger" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#EC7211;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="eb" target="lambda">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;6.&lt;/b&gt; Check expiration" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#EC7211;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="lambda" target="check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;7.&lt;/b&gt; Yes → DeleteStack (VirtualLabStack)" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#EC7211;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=1;entryY=0.25;" edge="1" parent="1" source="check" target="cfn">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1500" y="574" />
+              <mxPoint x="1500" y="250" />
+              <mxPoint x="720" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="" style="fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;strokeColor=#545B64;strokeWidth=2;dashed=1;dashPattern=1 3;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="lambda" target="cw">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1103" y="448" />
+              <mxPoint x="1103" y="728" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
