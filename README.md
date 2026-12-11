@@ -40,7 +40,8 @@ Thông tin đăng nhập được lưu trong Secrets Manager. Khi phòng thực 
 
 ## 5. Sơ đồ kiến trúc
 
-![Sơ đồ kiến trúc AWS](docs/architecture.png)
+<img width="1142" height="642" alt="image" src="https://github.com/user-attachments/assets/beff8d33-9a96-4951-80a7-eaa7c8c357b5" />
+
 
 ## 6. Quy trình hoạt động
 
