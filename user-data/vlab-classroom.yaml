@@ -1,0 +1,511 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Virtual Lab Classroom v0.1 - N (<=5) EC2 t3.micro for a learner list, tools installed by
+  User Data, credentials in Secrets Manager, Lambda + EventBridge auto-delete this stack on expiry.
+  (Draft generated with AI assistance - Claude; reviewed and tested by the students.)
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: "Classroom" }
+        Parameters: [ProjectName, OwnerName, LearnerList, InstanceCount, ExpiryMinutes, AutoDelete]
+      - Label: { default: "Environment (Learner Lab)" }
+        Parameters: [InstanceType, InstanceProfileName, LabRoleName, AllowedSshCidr, LatestAmiId]
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: vlab-classroom
+    Description: Value of the Project tag.
+  OwnerName:
+    Type: String
+    Default: student
+    Description: Value of the Owner tag (your name / student ID).
+  LearnerList:
+    Type: CommaDelimitedList
+    Default: "sv01,sv02,sv03,sv04,sv05"
+    Description: >-
+      Learner usernames, comma separated, lowercase letters/digits only (used as Linux usernames).
+      Must contain at least InstanceCount entries; only the first N are used.
+  InstanceCount:
+    Type: Number
+    Default: 2
+    AllowedValues: [1, 2, 3, 4, 5]
+    Description: Number of lab instances (hard limit 5).
+  ExpiryMinutes:
+    Type: Number
+    Default: 240
+    MinValue: 10
+    MaxValue: 480
+    Description: Minutes after stack creation before the Lambda deletes the stack.
+  AutoDelete:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Set to false to test components without the Lambda deleting the stack.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro]
+  InstanceProfileName:
+    Type: String
+    Default: LabInstanceProfile
+  LabRoleName:
+    Type: String
+    Default: LabRole
+  AllowedSshCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    AllowedPattern: '^(\d{1,3}\.){3}\d{1,3}/\d{1,2}$'
+    Description: CIDR allowed to SSH. Restrict to your IP/32 when possible.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Conditions:
+  Create2: !Not [!Equals [!Ref InstanceCount, "1"]]
+  Create3: !Or [!Equals [!Ref InstanceCount, "3"], !Equals [!Ref InstanceCount, "4"], !Equals [!Ref InstanceCount, "5"]]
+  Create4: !Or [!Equals [!Ref InstanceCount, "4"], !Equals [!Ref InstanceCount, "5"]]
+  Create5: !Equals [!Ref InstanceCount, "5"]
+
+Resources:
+  # ---------------- Network ----------------
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-vpc" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-igw" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+
+  IgwAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-public" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-rt" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  SubnetRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRouteTable
+
+  LabSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: SSH access for lab instances
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref AllowedSshCidr, Description: SSH }
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-sg" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+
+  # ---------------- Learner slots (secret + EC2) ----------------
+
+  Learner1Secret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Lab credentials for learner slot 1
+      GenerateSecretString:
+        SecretStringTemplate: !Join ["", ['{"username":"', !Select [0, !Ref LearnerList], '"}']]
+        GenerateStringKey: password
+        PasswordLength: 16
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [0, !Ref LearnerList] }
+
+  Learner1Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref LabSecurityGroup]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-lab1" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [0, !Ref LearnerList] }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -ux
+          hostnamectl set-hostname lab-1
+          dnf install -y git jq tmux htop vim python3-pip docker gcc make
+          systemctl enable --now docker
+          # Fetch credentials from Secrets Manager (password is never written into User Data)
+          SECRET_JSON=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Learner1Secret} --query SecretString --output text)
+          LAB_USER=$(echo "$SECRET_JSON" | jq -r .username)
+          LAB_PASS=$(echo "$SECRET_JSON" | jq -r .password)
+          useradd -m -s /bin/bash -G wheel,docker "$LAB_USER"
+          echo "$LAB_USER:$LAB_PASS" | chpasswd
+          unset LAB_PASS SECRET_JSON
+          printf 'PasswordAuthentication yes\n' > /etc/ssh/sshd_config.d/10-lab.conf
+          systemctl restart sshd
+          echo "Virtual Lab - user: $LAB_USER" > /etc/motd
+          touch /var/lib/lab-ready
+
+  Learner2Secret:
+    Type: AWS::SecretsManager::Secret
+    Condition: Create2
+    Properties:
+      Description: Lab credentials for learner slot 2
+      GenerateSecretString:
+        SecretStringTemplate: !Join ["", ['{"username":"', !Select [1, !Ref LearnerList], '"}']]
+        GenerateStringKey: password
+        PasswordLength: 16
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [1, !Ref LearnerList] }
+
+  Learner2Instance:
+    Type: AWS::EC2::Instance
+    Condition: Create2
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref LabSecurityGroup]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-lab2" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [1, !Ref LearnerList] }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -ux
+          hostnamectl set-hostname lab-2
+          dnf install -y git jq tmux htop vim python3-pip docker gcc make
+          systemctl enable --now docker
+          # Fetch credentials from Secrets Manager (password is never written into User Data)
+          SECRET_JSON=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Learner2Secret} --query SecretString --output text)
+          LAB_USER=$(echo "$SECRET_JSON" | jq -r .username)
+          LAB_PASS=$(echo "$SECRET_JSON" | jq -r .password)
+          useradd -m -s /bin/bash -G wheel,docker "$LAB_USER"
+          echo "$LAB_USER:$LAB_PASS" | chpasswd
+          unset LAB_PASS SECRET_JSON
+          printf 'PasswordAuthentication yes\n' > /etc/ssh/sshd_config.d/10-lab.conf
+          systemctl restart sshd
+          echo "Virtual Lab - user: $LAB_USER" > /etc/motd
+          touch /var/lib/lab-ready
+
+  Learner3Secret:
+    Type: AWS::SecretsManager::Secret
+    Condition: Create3
+    Properties:
+      Description: Lab credentials for learner slot 3
+      GenerateSecretString:
+        SecretStringTemplate: !Join ["", ['{"username":"', !Select [2, !Ref LearnerList], '"}']]
+        GenerateStringKey: password
+        PasswordLength: 16
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [2, !Ref LearnerList] }
+
+  Learner3Instance:
+    Type: AWS::EC2::Instance
+    Condition: Create3
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref LabSecurityGroup]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-lab3" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [2, !Ref LearnerList] }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -ux
+          hostnamectl set-hostname lab-3
+          dnf install -y git jq tmux htop vim python3-pip docker gcc make
+          systemctl enable --now docker
+          # Fetch credentials from Secrets Manager (password is never written into User Data)
+          SECRET_JSON=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Learner3Secret} --query SecretString --output text)
+          LAB_USER=$(echo "$SECRET_JSON" | jq -r .username)
+          LAB_PASS=$(echo "$SECRET_JSON" | jq -r .password)
+          useradd -m -s /bin/bash -G wheel,docker "$LAB_USER"
+          echo "$LAB_USER:$LAB_PASS" | chpasswd
+          unset LAB_PASS SECRET_JSON
+          printf 'PasswordAuthentication yes\n' > /etc/ssh/sshd_config.d/10-lab.conf
+          systemctl restart sshd
+          echo "Virtual Lab - user: $LAB_USER" > /etc/motd
+          touch /var/lib/lab-ready
+
+  Learner4Secret:
+    Type: AWS::SecretsManager::Secret
+    Condition: Create4
+    Properties:
+      Description: Lab credentials for learner slot 4
+      GenerateSecretString:
+        SecretStringTemplate: !Join ["", ['{"username":"', !Select [3, !Ref LearnerList], '"}']]
+        GenerateStringKey: password
+        PasswordLength: 16
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [3, !Ref LearnerList] }
+
+  Learner4Instance:
+    Type: AWS::EC2::Instance
+    Condition: Create4
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref LabSecurityGroup]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-lab4" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [3, !Ref LearnerList] }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -ux
+          hostnamectl set-hostname lab-4
+          dnf install -y git jq tmux htop vim python3-pip docker gcc make
+          systemctl enable --now docker
+          # Fetch credentials from Secrets Manager (password is never written into User Data)
+          SECRET_JSON=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Learner4Secret} --query SecretString --output text)
+          LAB_USER=$(echo "$SECRET_JSON" | jq -r .username)
+          LAB_PASS=$(echo "$SECRET_JSON" | jq -r .password)
+          useradd -m -s /bin/bash -G wheel,docker "$LAB_USER"
+          echo "$LAB_USER:$LAB_PASS" | chpasswd
+          unset LAB_PASS SECRET_JSON
+          printf 'PasswordAuthentication yes\n' > /etc/ssh/sshd_config.d/10-lab.conf
+          systemctl restart sshd
+          echo "Virtual Lab - user: $LAB_USER" > /etc/motd
+          touch /var/lib/lab-ready
+
+  Learner5Secret:
+    Type: AWS::SecretsManager::Secret
+    Condition: Create5
+    Properties:
+      Description: Lab credentials for learner slot 5
+      GenerateSecretString:
+        SecretStringTemplate: !Join ["", ['{"username":"', !Select [4, !Ref LearnerList], '"}']]
+        GenerateStringKey: password
+        PasswordLength: 16
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [4, !Ref LearnerList] }
+
+  Learner5Instance:
+    Type: AWS::EC2::Instance
+    Condition: Create5
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref LabSecurityGroup]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: !Sub "${ProjectName}-lab5" }
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+        - { Key: Learner, Value: !Select [4, !Ref LearnerList] }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -ux
+          hostnamectl set-hostname lab-5
+          dnf install -y git jq tmux htop vim python3-pip docker gcc make
+          systemctl enable --now docker
+          # Fetch credentials from Secrets Manager (password is never written into User Data)
+          SECRET_JSON=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Learner5Secret} --query SecretString --output text)
+          LAB_USER=$(echo "$SECRET_JSON" | jq -r .username)
+          LAB_PASS=$(echo "$SECRET_JSON" | jq -r .password)
+          useradd -m -s /bin/bash -G wheel,docker "$LAB_USER"
+          echo "$LAB_USER:$LAB_PASS" | chpasswd
+          unset LAB_PASS SECRET_JSON
+          printf 'PasswordAuthentication yes\n' > /etc/ssh/sshd_config.d/10-lab.conf
+          systemctl restart sshd
+          echo "Virtual Lab - user: $LAB_USER" > /etc/motd
+          touch /var/lib/lab-ready
+
+  # ---------------- Expiry: Lambda + EventBridge ----------------
+  ExpiryLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-expiry"
+      RetentionInDays: 7
+
+  ExpiryFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: ExpiryLogGroup
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-expiry"
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !Sub "arn:aws:iam::${AWS::AccountId}:role/${LabRoleName}"
+      Timeout: 30
+      MemorySize: 128
+      Environment:
+        Variables:
+          STACK_ID: !Ref AWS::StackId
+          EXPIRY_MINUTES: !Ref ExpiryMinutes
+          AUTO_DELETE: !Ref AutoDelete
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+        - { Key: Owner, Value: !Ref OwnerName }
+      Code:
+        ZipFile: |
+          import os, logging
+          from datetime import datetime, timedelta, timezone
+          import boto3
+
+          log = logging.getLogger()
+          log.setLevel(logging.INFO)
+          cfn = boto3.client("cloudformation")
+          SAFE = ("CREATE_COMPLETE", "UPDATE_COMPLETE", "UPDATE_ROLLBACK_COMPLETE")
+
+          def handler(event, context):
+              dry_run = bool(event.get("dry_run")) if isinstance(event, dict) else False
+              stack = cfn.describe_stacks(StackName=os.environ["STACK_ID"])["Stacks"][0]
+              expires = stack["CreationTime"] + timedelta(minutes=int(os.environ["EXPIRY_MINUTES"]))
+              now = datetime.now(timezone.utc)
+              expired = now >= expires
+              enabled = os.environ["AUTO_DELETE"].lower() == "true"
+              will_delete = expired and enabled and not dry_run and stack["StackStatus"] in SAFE
+              result = {
+                  "stack": stack["StackName"],
+                  "status": stack["StackStatus"],
+                  "expires_at": expires.isoformat(),
+                  "minutes_left": round((expires - now).total_seconds() / 60, 1),
+                  "expired": expired,
+                  "auto_delete": enabled,
+                  "dry_run": dry_run,
+                  "deleting": will_delete,
+              }
+              log.info(result)
+              if will_delete:
+                  cfn.delete_stack(StackName=stack["StackId"])
+              return result
+
+  ExpiryRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub "${AWS::StackName}-expiry-check"
+      Description: Checks every 5 minutes whether the lab has expired
+      ScheduleExpression: rate(5 minutes)
+      State: ENABLED
+      Targets:
+        - Id: ExpiryFunctionTarget
+          Arn: !GetAtt ExpiryFunction.Arn
+
+  ExpiryPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ExpiryFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt ExpiryRule.Arn
+
+Outputs:
+  ExpiryFunctionName:
+    Value: !Ref ExpiryFunction
+  ExpiryRuleName:
+    Value: !Ref ExpiryRule
+  Learner1Info:
+    Description: Learner slot 1 - SSH target and secret
+    Value: !Join [" | ", [!Select [0, !Ref LearnerList], !GetAtt Learner1Instance.PublicIp, !Ref Learner1Secret]]
+  Learner2Info:
+    Condition: Create2
+    Description: Learner slot 2 - SSH target and secret
+    Value: !Join [" | ", [!Select [1, !Ref LearnerList], !GetAtt Learner2Instance.PublicIp, !Ref Learner2Secret]]
+  Learner3Info:
+    Condition: Create3
+    Description: Learner slot 3 - SSH target and secret
+    Value: !Join [" | ", [!Select [2, !Ref LearnerList], !GetAtt Learner3Instance.PublicIp, !Ref Learner3Secret]]
+  Learner4Info:
+    Condition: Create4
+    Description: Learner slot 4 - SSH target and secret
+    Value: !Join [" | ", [!Select [3, !Ref LearnerList], !GetAtt Learner4Instance.PublicIp, !Ref Learner4Secret]]
+  Learner5Info:
+    Condition: Create5
+    Description: Learner slot 5 - SSH target and secret
+    Value: !Join [" | ", [!Select [4, !Ref LearnerList], !GetAtt Learner5Instance.PublicIp, !Ref Learner5Secret]]
