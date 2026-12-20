@@ -62,14 +62,12 @@ virtual-lab-classroom/
 ├── README.md
 │
 ├── cloudformation/
-│   ├── main.yaml
-│   └── parameters.json
+│   └── vlab-classroom.yaml
 │
 ├── demo/
-│
+│   └── note_để_giữ_thư_mục_khi_push_lên_git
 ├── docs/
-│   ├── AWS Virtual Lab Classroom Architecture.drawio
-│   └── baocaotuan1.pdf
+│   └── AWS Virtual Lab Classroom Architecture.drawio
 │
 ├── evidence/
 │   ├── week1/
@@ -97,11 +95,10 @@ virtual-lab-classroom/
 │           └── image.jpg
 │
 ├── lambda/
-│   ├── cleanup_expired.py
-│   └── requirements.txt
+│   └── note_để_giữ_thư_mục_khi_push_lên_git
 │
 └── user-data/
-    └── install-tools.sh
+    └── note_để_giữ_thư_mục_khi_push_lên_git
 ```
 
 ## 8. Yêu cầu triển khai
