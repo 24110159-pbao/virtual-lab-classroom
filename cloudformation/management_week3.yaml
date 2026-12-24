@@ -1,0 +1,103 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Virtual Lab Classroom v0.3 - management stack: expiry Lambda, EventBridge, CloudWatch.
+  (Generated with AI assistance - Claude; to be reviewed and tested by the students.)
+Parameters:
+  ProjectName: {Type: String, Default: virtual-lab}
+  OwnerName: {Type: String}
+  LabRoleName: {Type: String, Default: LabRole}
+Resources:
+  Fn:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: !Sub ${ProjectName}-reaper
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 60
+      Role: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${LabRoleName}
+      Environment:
+        Variables: {PROJECT: !Ref ProjectName}
+      Tags:
+        - {Key: Project, Value: !Ref ProjectName}
+        - {Key: Owner, Value: !Ref OwnerName}
+      Code:
+        ZipFile: |
+          import os
+          from datetime import datetime, timedelta, timezone
+          import boto3
+
+          cfn = boto3.client('cloudformation')
+          PROJECT = os.environ['PROJECT']
+          STABLE = {'CREATE_COMPLETE', 'UPDATE_COMPLETE',
+                    'UPDATE_ROLLBACK_COMPLETE', 'DELETE_FAILED'}
+
+          def handler(event, context):
+              dry = bool(event.get('dry_run'))
+              labs = []
+              for page in cfn.get_paginator('describe_stacks').paginate():
+                  for s in page['Stacks']:
+                      p = {x['ParameterKey']: x.get('ParameterValue')
+                           for x in s.get('Parameters', [])}
+                      if p.get('ProjectName') != PROJECT or 'ExpiryMinutes' not in p:
+                          continue
+                      end = s['CreationTime'] + timedelta(minutes=int(p['ExpiryMinutes']))
+                      left = (end - datetime.now(timezone.utc)).total_seconds() / 60
+                      name, status = s['StackName'], s['StackStatus']
+                      print(f'CHECK {name} {status} minutes_left={left:.1f}')
+                      if (left <= 0 and p.get('AutoDelete') == 'true'
+                              and status in STABLE and not dry):
+                          cfn.delete_stack(StackName=name)
+                          print(f'DELETE_REQUESTED {name}')
+                      labs.append({'stack': name, 'minutes_left': round(left, 1)})
+              return {'labs': labs}
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ProjectName}-reaper
+      RetentionInDays: 7
+  Rule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub ${ProjectName}-expiry-check
+      ScheduleExpression: rate(5 minutes)
+      Targets:
+        - {Id: reaper, Arn: !GetAtt Fn.Arn}
+  Permission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Rule.Arn
+  ErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref Fn}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+  NotRunningAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions: [{Name: FunctionName, Value: !Ref Fn}]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+  DeleteMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref Logs
+      FilterPattern: DELETE_REQUESTED
+      MetricTransformations:
+        - {MetricNamespace: VirtualLab, MetricName: StacksDeleted, MetricValue: '1'}
